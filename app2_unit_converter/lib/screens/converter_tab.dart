@@ -7,7 +7,10 @@ class ConverterTab extends StatefulWidget {
   State<ConverterTab> createState() => _ConverterTabState();
 }
 
-class _ConverterTabState extends State<ConverterTab> {
+class _ConverterTabState extends State<ConverterTab>
+    with AutomaticKeepAliveClientMixin {
+  @override
+  bool get wantKeepAlive => true;
   final _form = GlobalKey<FormState>();
   final _value = TextEditingController();
   UnitCategory _category = UnitCategory.temperature;
@@ -37,6 +40,7 @@ class _ConverterTabState extends State<ConverterTab> {
 
   @override
   Widget build(BuildContext context) {
+    super.build(context);
     final theme = Theme.of(context);
     return SingleChildScrollView(
       padding: const EdgeInsets.all(20),
