@@ -9,6 +9,80 @@ Flutter: **3.41.7 stable**, Dart **3.11.5** (installed SDK).
 
 The Student Digital ID & Profile Card app lives in `app1_profile_card/`.
 
+## App 3 — Personal Expense & Budget Tracker
+
+App 3 lives in `app3_expense_tracker/` and uses Flutter 3.41.7 / Dart 3.11.5.
+Apps 1 and 2 are unchanged.
+
+```powershell
+cd app3_expense_tracker
+flutter pub get
+flutter run -d chrome
+```
+
+The home screen shows total income, expenses and remaining balance in Naira.
+Tap **+** to open the separate Add Transaction screen, enter a title and amount,
+select Income/Expense and Food/Transport/Data/Other, and choose a date. Save
+returns the transaction to the home screen. The back button cancels the form.
+
+Use either or both filters to narrow the transaction list. The totals always
+include all transactions. Entries are displayed newest-added first. Swipe left
+to delete an entry and tap **Undo** in the SnackBar to restore it. Undo is
+available for the most recent deletion for six seconds, including with filters
+active. Entries are kept in memory for this session and reset when the app closes.
+
+Amounts must be positive, numeric and below ₦10,000,000,000, with up to two
+decimal places (no commas). Blank titles and invalid amounts show form errors.
+
+The code is split into small parts:
+
+- `lib/models/transaction.dart` defines a transaction, its type and its category.
+- `lib/logic/money.dart` validates amounts, stores them as integer kobo to avoid
+  rounding errors, and formats Naira with thousands separators.
+- `lib/logic/transaction_ledger.dart` owns the list, calculates totals, combines
+  filters, and restores deleted entries to their original positions.
+- `lib/screens/home_screen.dart` uses `ListView.builder` and `Dismissible` for
+  the scrollable list. Deleting updates the ledger and shows the Undo SnackBar.
+- `lib/screens/add_transaction_screen.dart` uses controllers and a form for
+  input, plus `showDatePicker`. `Navigator.push` opens it and `pop` returns the
+  validated transaction. Controllers are disposed when the screen closes.
+- `lib/widgets/` contains the reusable balance summary and transaction card.
+
+### App 3 screenshots
+
+These are real Chrome captures of the compiled app. The capture script enters
+three example transactions through the actual form controls; no demo data is
+preloaded in the app. Home is 430×1300; Add Transaction is 430×900.
+
+| Home | Add Transaction |
+| --- | --- |
+| [Home screenshot](app3_expense_tracker/screenshots/home.png) | [Add Transaction screenshot](app3_expense_tracker/screenshots/add_transaction.png) |
+| ![Income, spending and balance](app3_expense_tracker/screenshots/home.png) | ![Transaction form with Naira amount and date](app3_expense_tracker/screenshots/add_transaction.png) |
+
+From `app3_expense_tracker/`, validate and recapture with:
+
+```powershell
+dart format lib test tool
+flutter analyze
+flutter test
+flutter build web --no-web-resources-cdn
+dart run tool/capture_screenshots.dart
+```
+
+There are 12 unit/widget tests for exact totals, negative balances, combined
+filters, delete/undo and ordering, input validation, navigation/date selection,
+280px/320px/desktop layouts, and 2× text scaling. Flutter's default `.gitignore`
+is retained; generated `build/` and `.dart_tool/` folders are not committed.
+
+Because of the installed SDK's file-lock issue, validation used the same-version
+temporary SDK at `$env:TEMP\app3-flutter-sdk\flutter`. If normal Flutter commands
+fail on this machine, this PowerShell fallback runs App 3 from its folder:
+
+```powershell
+$env:FLUTTER_ROOT = "$env:TEMP\app3-flutter-sdk\flutter"
+& "$env:FLUTTER_ROOT\bin\cache\dart-sdk\bin\dart.exe" "$env:FLUTTER_ROOT\bin\cache\flutter_tools.snapshot" --no-version-check run -d chrome
+```
+
 ## App 2 — Smart Unit & CGPA Calculator
 
 App 2 lives in `app2_unit_converter/` and uses Flutter 3.41.7 / Dart 3.11.5.
