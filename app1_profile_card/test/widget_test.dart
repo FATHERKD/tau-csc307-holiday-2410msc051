@@ -1,18 +1,23 @@
 import 'package:app1_profile_card/main.dart';
+import 'package:app1_profile_card/data/student_profile.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  testWidgets('shows student identity and labelled placeholders', (
+  testWidgets('shows student identity, photo and supplied contact details', (
     tester,
   ) async {
     await tester.pumpWidget(const ProfileCardApp());
     expect(find.text('KADIRI Darasimi'), findsOneWidget);
     expect(find.text('Matric no. · 24/10msc051'), findsOneWidget);
-    expect(find.textContaining('Bio placeholder'), findsOneWidget);
+    expect(find.text(StudentProfile.bio), findsOneWidget);
+    expect(
+      tester.widget<CircleAvatar>(find.byType(CircleAvatar)).backgroundImage,
+      const AssetImage('assets/profile.png'),
+    );
     await tester.ensureVisible(find.text('GitHub · FATEHRKD'));
-    expect(find.textContaining('Email placeholder'), findsOneWidget);
-    expect(find.textContaining('Phone placeholder'), findsOneWidget);
+    expect(find.text('darasimikadiri@gmail.com'), findsOneWidget);
+    expect(find.text('+234 913 414 8997'), findsOneWidget);
     expect(find.text('https://github.com/FATEHRKD'), findsOneWidget);
   });
 

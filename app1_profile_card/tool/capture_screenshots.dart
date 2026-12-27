@@ -96,7 +96,7 @@ Future<void> main() async {
 
     await command('Emulation.setDeviceMetricsOverride', {
       'width': 430,
-      'height': 1100,
+      'height': 1500,
       'deviceScaleFactor': 1,
       'mobile': false,
     });

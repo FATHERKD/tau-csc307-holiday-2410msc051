@@ -55,14 +55,14 @@ class ProfileScreen extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          CircleAvatar(
-                            radius: 38,
-                            backgroundColor: colors.primary,
-                            foregroundColor: colors.onPrimary,
-                            child: Text(
-                              StudentProfile.initials,
-                              style: theme.textTheme.headlineMedium?.copyWith(
-                                color: colors.onPrimary,
+                          Semantics(
+                            label:
+                                'Profile photo of ${StudentProfile.fullName}',
+                            image: true,
+                            child: const CircleAvatar(
+                              radius: 38,
+                              backgroundImage: AssetImage(
+                                StudentProfile.avatarAsset,
                               ),
                             ),
                           ),
