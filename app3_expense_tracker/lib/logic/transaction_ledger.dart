@@ -48,8 +48,9 @@ class TransactionLedger {
   void undo(RemovedTransaction removed) {
     if (_transactions.any(
       (transaction) => transaction.id == removed.transaction.id,
-    ))
+    )) {
       return;
+    }
     _transactions.insert(
       removed.index.clamp(0, _transactions.length),
       removed.transaction,

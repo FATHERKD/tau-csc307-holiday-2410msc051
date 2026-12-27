@@ -3,8 +3,9 @@ abstract final class Money {
     final text = input?.trim() ?? '';
     if (text.isEmpty) return 'Enter an amount.';
     final number = double.tryParse(text);
-    if (number == null || !number.isFinite)
+    if (number == null || !number.isFinite) {
       return 'Enter a valid numeric amount.';
+    }
     if (number <= 0) return 'Amount must be greater than zero.';
     if (!RegExp(r'^\d+(\.\d{1,2})?$').hasMatch(text)) {
       return 'Use at most two decimal places, e.g. 1500.50.';
