@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'screens/converter_tab.dart';
+import 'screens/cgpa_tab.dart';
 
 void main() => runApp(const SmartCalculatorApp());
 
@@ -29,12 +30,7 @@ class SmartCalculatorApp extends StatelessWidget {
           ),
         ),
         body: const SafeArea(
-          child: TabBarView(
-            children: [
-              ConverterTab(),
-              Center(child: Text('CGPA workspace coming next')),
-            ],
-          ),
+          child: TabBarView(children: [ConverterTab(), CgpaTab()]),
         ),
       ),
     ),
