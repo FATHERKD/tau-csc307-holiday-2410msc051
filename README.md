@@ -9,6 +9,87 @@ Flutter: **3.41.7 stable**, Dart **3.11.5** (installed SDK).
 
 The Student Digital ID & Profile Card app lives in `app1_profile_card/`.
 
+## App 4 — Offline Notes & Task Manager
+
+App 4 lives in `app4_notes_app/` and uses Flutter 3.41.7 / Dart 3.11.5.
+Apps 1–3 are unchanged.
+
+```powershell
+cd app4_notes_app
+flutter pub get
+flutter run -d web-server --web-port=8084
+```
+
+Open the displayed localhost URL in your browser. Reuse the same port and
+browser profile to keep browser data across development sessions. You can also
+run on an emulator/phone with `flutter run -d <device-id>`.
+
+Tap **+** to create a Note or Task with a title and body. Both are required.
+Tap a card to read the complete body and edit it; save writes to the device.
+The editor also shows creation and last-edit timestamps. Pin and completion
+buttons work on the cards and in the editor. Pinned items sort first, then most
+recently edited items. Delete asks for confirmation. Search updates as you type
+and matches either title or body, ignoring case.
+
+### App 4 code and storage
+
+- `lib/models/note.dart` defines notes/tasks, timestamps, statuses, `copyWith`,
+  `toJson` and validated `fromJson`.
+- `lib/data/notes_repository.dart` uses async/await and `Future` to load/save a
+  **JSON-encoded list** in [shared_preferences](https://pub.dev/packages/shared_preferences)
+  under the key `app4_notes_v1`. It reloads storage before reading.
+- `lib/controllers/notes_controller.dart` handles CRUD, search and sorting. A
+  successful write updates the displayed list; failed writes keep existing
+  data and allow retry. Controls are disabled during a write to prevent races.
+- `lib/screens/notes_screen.dart` shows loading, retry, empty and no-match
+  states, then a scrollable search header and note cards.
+- `lib/screens/editor_screen.dart` validates fields and saves asynchronously.
+  Failed saves keep the draft open; Back cancels unsaved edits.
+- `lib/widgets/note_card.dart` renders previews, timestamps and status actions.
+
+Data survives reloads and restarts on the same device/browser profile. Clearing
+the app's data or browser site storage removes it. Timestamps are stored in UTC
+and displayed in local time. Malformed saved JSON produces a retry screen and
+blocks writes; it is not silently replaced with an empty list.
+
+### App 4 screenshots
+
+These are real captures of the compiled app running in Chrome. The script
+creates three examples through the actual editor, reloads the page at the same
+origin, and captures the reloaded list and a saved note opened for editing.
+The app starts empty; no demo content is preloaded. Notes is 430×1100; the
+editor is 430×1000.
+
+| Saved notes after reload | Read/edit a saved note |
+| --- | --- |
+| [Notes screenshot](app4_notes_app/screenshots/notes.png) | [Editor screenshot](app4_notes_app/screenshots/editor.png) |
+| ![Pinned notes and completed task](app4_notes_app/screenshots/notes.png) | ![Saved note title, body, timestamps and statuses](app4_notes_app/screenshots/editor.png) |
+
+From `app4_notes_app/`, validate and recapture with:
+
+```powershell
+dart format lib test tool
+flutter analyze
+flutter test
+flutter build web --no-web-resources-cdn
+dart run tool/capture_screenshots.dart
+```
+
+There are 12 unit/widget tests covering CRUD, title/body search, JSON round
+trips, reloading from preferences, pin/completion persistence, loading/error
+states, failed saves, corrupt data preservation, 280px/320px/desktop layouts and
+2× text scaling. Preference tests use the package's in-memory mock store;
+browser captures additionally exercise the real web storage implementation.
+Flutter's default `.gitignore` is unchanged. `build/` and `.dart_tool/` are ignored.
+
+Validation used a temporary copy of the installed SDK because of its file-lock
+issue. From App 4, this local fallback runs the same Flutter 3.41.7 tool:
+
+```powershell
+$env:FLUTTER_ROOT = "$env:TEMP\app4-flutter-check\flutter"
+& "$env:FLUTTER_ROOT\bin\cache\dart-sdk\bin\dart.exe" "$env:FLUTTER_ROOT\bin\cache\flutter_tools.snapshot" --no-version-check run -d web-server --web-port=8084
+```
+
 ## App 3 — Personal Expense & Budget Tracker
 
 App 3 lives in `app3_expense_tracker/` and uses Flutter 3.41.7 / Dart 3.11.5.
