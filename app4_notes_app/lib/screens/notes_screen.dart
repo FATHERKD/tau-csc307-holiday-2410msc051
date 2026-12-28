@@ -110,10 +110,10 @@ class _NotesScreenState extends State<NotesScreen> {
                       ),
                     )
                   : _controller.loadError != null
-                  ? Padding(
+                  ? SingleChildScrollView(
                       padding: const EdgeInsets.all(24),
                       child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
+                        mainAxisSize: MainAxisSize.min,
                         children: [
                           Text(_controller.loadError!),
                           const SizedBox(height: 20),
@@ -125,104 +125,81 @@ class _NotesScreenState extends State<NotesScreen> {
                         ],
                       ),
                     )
-                  : Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Padding(
-                          padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              Text(
-                                'Your thoughts, in order.',
-                                style: Theme.of(
-                                  context,
-                                ).textTheme.headlineSmall,
-                              ),
-                              const SizedBox(height: 8),
-                              const Text('Pinned first · Saved on this device'),
-                              const SizedBox(height: 20),
-                              TextField(
-                                key: const Key('search-notes'),
-                                controller: _search,
-                                decoration: InputDecoration(
-                                  labelText: 'Search title or body',
-                                  prefixIcon: const Icon(Icons.search),
-                                  suffixIcon: _search.text.isEmpty
-                                      ? null
-                                      : IconButton(
-                                          tooltip: 'Clear search',
-                                          onPressed: () {
-                                            _search.clear();
-                                            _controller.search('');
-                                          },
-                                          icon: const Icon(Icons.close),
-                                        ),
+                  : ListView.builder(
+                      key: const Key('notes-list'),
+                      padding: const EdgeInsets.fromLTRB(20, 12, 20, 100),
+                      itemCount: notes.length + 1 + (notes.isEmpty ? 1 : 0),
+                      itemBuilder: (context, index) {
+                        if (index == 0) return _header(notes.length);
+                        if (notes.isEmpty) {
+                          return Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 32),
+                            child: Text(
+                              _controller.query.isEmpty
+                                  ? 'No notes yet. Tap + to capture a thought or task.'
+                                  : 'No matching notes. Try another search.',
+                            ),
+                          );
+                        }
+                        final note = notes[index - 1];
+                        return NoteCard(
+                          key: ValueKey('note-${note.id}'),
+                          note: note,
+                          onOpen: busy ? null : () => _edit(note),
+                          onPin: busy
+                              ? null
+                              : () => _change(
+                                  () => _controller.togglePin(note.id),
                                 ),
-                                onChanged: _controller.search,
-                              ),
-                              const SizedBox(height: 12),
-                              Text(
-                                '${notes.length} shown · ${_controller.notes.length} saved',
-                              ),
-                            ],
-                          ),
-                        ),
-                        if (_controller.isSaving)
-                          const LinearProgressIndicator(),
-                        Expanded(
-                          child: notes.isEmpty
-                              ? Center(
-                                  child: Padding(
-                                    padding: const EdgeInsets.all(24),
-                                    child: Text(
-                                      _controller.query.isEmpty
-                                          ? 'No notes yet. Tap + to capture a thought or task.'
-                                          : 'No matching notes. Try another search.',
-                                    ),
-                                  ),
-                                )
-                              : ListView.builder(
-                                  key: const Key('notes-list'),
-                                  padding: const EdgeInsets.fromLTRB(
-                                    20,
-                                    0,
-                                    20,
-                                    100,
-                                  ),
-                                  itemCount: notes.length,
-                                  itemBuilder: (context, index) {
-                                    final note = notes[index];
-                                    return NoteCard(
-                                      key: ValueKey('note-${note.id}'),
-                                      note: note,
-                                      onOpen: busy ? null : () => _edit(note),
-                                      onPin: busy
-                                          ? null
-                                          : () => _change(
-                                              () => _controller.togglePin(
-                                                note.id,
-                                              ),
-                                            ),
-                                      onComplete: busy
-                                          ? null
-                                          : () => _change(
-                                              () => _controller
-                                                  .toggleCompletion(note.id),
-                                            ),
-                                      onDelete: busy
-                                          ? null
-                                          : () => _delete(note),
-                                    );
-                                  },
+                          onComplete: busy
+                              ? null
+                              : () => _change(
+                                  () => _controller.toggleCompletion(note.id),
                                 ),
-                        ),
-                      ],
+                          onDelete: busy ? null : () => _delete(note),
+                        );
+                      },
                     ),
             ),
           ),
         ),
       );
     },
+  );
+
+  Widget _header(int count) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      Text(
+        'Your thoughts, in order.',
+        style: Theme.of(context).textTheme.headlineSmall,
+      ),
+      const SizedBox(height: 8),
+      const Text('Pinned first · Saved on this device'),
+      const SizedBox(height: 20),
+      TextField(
+        key: const Key('search-notes'),
+        controller: _search,
+        decoration: InputDecoration(
+          labelText: 'Search title or body',
+          prefixIcon: const Icon(Icons.search),
+          suffixIcon: _search.text.isEmpty
+              ? null
+              : IconButton(
+                  tooltip: 'Clear search',
+                  onPressed: () {
+                    _search.clear();
+                    _controller.search('');
+                  },
+                  icon: const Icon(Icons.close),
+                ),
+        ),
+        onChanged: _controller.search,
+      ),
+      const SizedBox(height: 12),
+      Text('$count shown · ${_controller.notes.length} saved'),
+      const SizedBox(height: 20),
+      if (_controller.isSaving) const LinearProgressIndicator(),
+    ],
   );
 }
